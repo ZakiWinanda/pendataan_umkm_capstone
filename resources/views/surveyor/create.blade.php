@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Form Pendataan UMKM - Petugas Lapangan</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo_dinkop.png') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased font-sans flex min-h-screen">
+<body class="bg-slate-50 text-slate-800 antialiased font-sans flex flex-col min-h-screen">
 
-    <div class="max-w-3xl w-full mx-auto py-8 px-4 sm:px-6">
+    <div class="max-w-3xl w-full mx-auto py-8 px-4 sm:px-6 flex-1">
         <div class="mb-6 flex items-center justify-between">
             <a href="{{ route('surveyor.dashboard') }}" class="inline-flex items-center text-xs font-semibold text-emerald-700 hover:underline">
                 &larr; Kembali ke Dashboard
@@ -76,5 +78,6 @@
         </div>
     </div>
 
+    @include('_footer')
 </body>
 </html>

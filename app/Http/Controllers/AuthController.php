@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -15,6 +16,7 @@ class AuthController extends Controller
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
         }
+
         return view('auth.login');
     }
 
@@ -32,7 +34,7 @@ class AuthController extends Controller
         ]);
 
         $fieldType = filter_var($credentials['username'], FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        
+
         $attemptData = [
             $fieldType => $credentials['username'],
             'password' => $credentials['password'],
@@ -42,8 +44,22 @@ class AuthController extends Controller
 
         if (Auth::attempt($attemptData, $remember)) {
             $request->session()->regenerate();
+
+            Log::info('User authenticated successfully.', [
+                'user_id' => Auth::id(),
+                'username' => Auth::user()->username,
+                'role' => Auth::user()->role,
+                'ip' => $request->ip(),
+            ]);
+
             return $this->redirectBasedOnRole(Auth::user());
         }
+
+        Log::warning('Failed authentication attempt.', [
+            'identifier' => $credentials['username'],
+            'ip' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return back()->withErrors([
             'username' => 'Kredensial yang Anda masukkan salah atau belum terdaftar.',
@@ -55,12 +71,9 @@ class AuthController extends Controller
      */
     protected function redirectBasedOnRole($user)
     {
-        if ($user->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
-        }
+        $target = $user->isAdmin() ? route('admin.dashboard') : route('surveyor.dashboard');
 
-        // Default: Petugas Lapangan / Surveyor Magang
-        return redirect()->intended(route('surveyor.dashboard'));
+        return redirect()->intended($target);
     }
 
     /**

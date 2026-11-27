@@ -20,6 +20,10 @@ class User extends Authenticatable
      */
     protected $primaryKey = 'id';
 
+    protected $keyType = 'string';
+
+    public $incrementing = false;
+
     /**
      * Timestamps disesuaikan jika tabel memiliki created_at/updated_at.
      */
@@ -29,6 +33,7 @@ class User extends Authenticatable
      * Atribut yang dapat diisi massal.
      */
     protected $fillable = [
+        'id',
         'name',
         'username',
         'email',
@@ -59,5 +64,22 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Cek apakah user memiliki salah satu dari role yang ditentukan.
+     */
+    public function hasRole(string ...$roles): bool
+    {
+        if (empty($roles)) {
+            return true;
+        }
+
+        // 'surveyor' in middleware covers all surveyor-like roles
+        if (in_array('surveyor', $roles, true) && $this->isSurveyor()) {
+            return true;
+        }
+
+        return in_array($this->role, $roles, true);
     }
 }

@@ -1,5 +1,6 @@
 *.log
 .DS_Store
+._*
 .env
 .env.backup
 .env.production
@@ -25,3 +26,19 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Large data & dump files
+*.sql
+*.zip
+*.xlsx
+*.csv
+*.ps1
+check_omset.php
+bootstrap/app/
+
+# Tooling & agent metadata
+.mcp.json
+.agents/
+.claude/
+boost.json
+skills-lock.json
