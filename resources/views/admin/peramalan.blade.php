@@ -65,7 +65,7 @@
                         <div class="flex-1">
                             <h3 class="text-sm font-bold text-slate-900">Data Tahun 2025 Belum Diunggah</h3>
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                Saat ini basis data telah memuat <strong>{{ number_format($total2026, 0, ',', '.') }} data UMKM tahun 2026</strong>. Sesuai metodologi penelitian (Regresi Linier Sederhana), pembentukan persamaan $\hat{Y} = a + bX$ dan pengukuran MAPE memerlukan pasangan omzet UMKM tahun 2025 ($X$) dan tahun 2026 ($Y$).
+                                Saat ini basis data telah memuat <strong>{{ number_format($total2026, 0, ',', '.') }} data UMKM tahun 2026</strong>. Sesuai metodologi penelitian (Regresi Linier Sederhana), pembentukan persamaan <i>Ŷ = a + bX</i> dan pengukuran MAPE memerlukan pasangan omzet UMKM tahun 2025 (<i>X</i>) dan tahun 2026 (<i>Y</i>).
                             </p>
                             <div class="mt-4 flex flex-wrap items-center gap-3">
                                 <a href="{{ route('admin.peramalan', ['simulasi' => 1]) }}" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-xs cursor-pointer">
@@ -94,7 +94,7 @@
                         <p class="text-sm font-black text-slate-900 mt-2 font-mono truncate" title="{{ $modelResult['formula'] }}">
                             {{ $modelResult['formula'] }}
                         </p>
-                        <p class="text-[10px] text-slate-400 mt-1">Konstanta $a$ & Koefisien $b$ (OLS)</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Konstanta <i>a</i> &amp; Koefisien <i>b</i> (OLS)</p>
                     </div>
 
                     {{-- Nilai MAPE --}}
@@ -117,6 +117,9 @@
                             {{ $modelResult['mape'] }}%
                         </p>
                         <p class="text-[10px] text-slate-400 mt-1">Rata-rata persentase galat data uji (m={{ $modelResult['test_count'] }})</p>
+                             @if(($modelResult['test_disaring'] ?? 0) > 0)
+                            <p class="text-[10px] text-amber-600 mt-0.5">{{ $modelResult['test_disaring'] }} data uji tidak dihitung karena omzet 2026-nya hasil isian rata-rata</p>
+                        @endif
                     </div>
 
                     {{-- Pembagian Dataset --}}
@@ -128,7 +131,8 @@
                         <p class="text-2xl font-black text-slate-900 mt-1">
                             {{ number_format($modelResult['total_pairs'], 0, ',', '.') }} <span class="text-xs font-semibold text-slate-400">Pasangan</span>
                         </p>
-                        <p class="text-[10px] text-slate-400 mt-1">Latih: {{ $modelResult['train_count'] }} | Uji: {{ $modelResult['test_count'] }}</p>
+                       <p class="text-[10px] text-slate-400 mt-1">Latih: {{ number_format($modelResult['train_count'], 0, ',', '.') }} | Uji: {{ number_format($modelResult['test_awal'], 0, ',', '.') }}</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Uji dengan omzet 2026 asli: <strong>{{ number_format($modelResult['test_count'], 0, ',', '.') }}</strong></p>
                     </div>
 
                     {{-- Estimasi Omzet 2027 --}}
@@ -237,7 +241,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/50">
                         <h3 class="text-xs font-bold text-slate-900">Sampel Peramalan UMKM Individual</h3>
-                        <p class="text-[10px] text-slate-400">Contoh penerapan rumus $\hat{Y} = a + bX$ pada unit usaha individual</p>
+                        <p class="text-[10px] text-slate-400">Contoh penerapan rumus <i>Ŷ = a + bX</i> pada unit usaha individual</p>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
@@ -247,7 +251,7 @@
                                     <th class="px-4 py-2.5">Kategori</th>
                                     <th class="px-4 py-2.5 text-right">Omzet 2025 (X)</th>
                                     <th class="px-4 py-2.5 text-right">Omzet 2026 (Y)</th>
-                                    <th class="px-4 py-2.5 text-right">Prediksi 2027 ($\hat{Y}$)</th>
+                                    <th class="px-4 py-2.5 text-right">Prediksi 2027 (Ŷ)</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-mono text-[11px]">

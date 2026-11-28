@@ -29,8 +29,24 @@ class PeramalanController extends Controller
         $total2026 = $count2026;
         $hasData2025 = $count2025 > 0;
 
-        $data2025 = DB::table('umkm')->where('tahun_data', 2025)->get();
-        $data2026 = DB::table('umkm')->where('tahun_data', 2026)->get();
+        $columns = [
+            'id',
+            'nama_usaha',
+            'nama_pemilik',
+            'kelurahan_usaha',
+            'kecamatan_usaha',
+            'kategori',
+            'omset_bulanan',
+        ];
+        $data2025 = collect();
+        $data2026 = collect();
+
+        if ($count2025 > 0 && $count2026 > 0) {
+            $data2025 = DB::table('umkm')->where('tahun_data', 2025)->get($columns);
+            $data2026 = DB::table('umkm')->where('tahun_data', 2026)->get($columns);
+        } elseif ($isSimulation && $count2026 > 0) {
+            $data2026 = DB::table('umkm')->where('tahun_data', 2026)->get($columns);
+        }
 
         $pairs = [];
 
@@ -71,7 +87,7 @@ class PeramalanController extends Controller
                 ];
             }
         }
-
+        
         $hasData = count($pairs) >= 2;
         $modelResult = null;
         $model = null;
@@ -85,13 +101,27 @@ class PeramalanController extends Controller
         $historicalOmzet2026 = 0.0;
 
         if ($hasData) {
-            // Split 80% data latih dan 20% data uji (Proposal Bab 3)
+           /* $totalPairs = count($pairs);
+            $trainCount = (int) round($totalPairs * 0.8);
+            $testCount = max(1, $totalPairs - $trainCount);
+
+            $trainData = array_slice($pairs, 0, $trainCount);
+            $testData = array_slice($pairs, $trainCount); */
+
+            mt_srand(42);
+            shuffle($pairs);
+
             $totalPairs = count($pairs);
             $trainCount = (int) round($totalPairs * 0.8);
             $testCount = max(1, $totalPairs - $trainCount);
 
             $trainData = array_slice($pairs, 0, $trainCount);
             $testData = array_slice($pairs, $trainCount);
+
+            /* data uji MAPE make omset asli*/ 
+            $jumlahUjiAwal = count($testData);
+            $testData = array_values(array_filter($testData, fn ($p) => ! ($p['y_diisi'] ?? false)));
+            $jumlahUjiDisaring = $jumlahUjiAwal - count($testData);
 
             // 1. Latih Regresi Linier Sederhana (OLS) pada level UMKM individu
             $model = $this->regressionService->train($trainData);
@@ -125,7 +155,7 @@ class PeramalanController extends Controller
                 $kecGrouped[$kec]['count']++;
                 $kecGrouped[$kec]['omzet2025'] += $p['x'];
                 $kecGrouped[$kec]['omzet2026'] += $p['y'];
-                $kecGrouped[$kec]['pairs'][] = $p;
+                $kecGrouped[$kec]['pairs'][] = ['x' => $p['x'], 'y' => $p['y']];
             }
 
             foreach ($kecGrouped as $kecName => $val) {
@@ -194,6 +224,8 @@ class PeramalanController extends Controller
                 'total_pairs' => $totalPairs,
                 'train_count' => $trainCount,
                 'test_count' => count($testData),
+                'test_awal' => $jumlahUjiAwal,
+                'test_disaring' => $jumlahUjiDisaring,
                 'mape' => $evaluation['mape'],
                 'interpretation' => $evaluation['interpretation'],
                 'total_omzet_2025' => $historicalOmzet2025,

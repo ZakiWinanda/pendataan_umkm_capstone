@@ -213,9 +213,15 @@ class LinearRegressionService
                 $rawX = $catAverages2025[$cat] ?? ($catAverages2025['__GLOBAL__'] ?? 2000000.0);
             }
 
+           // $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
+           // if ($rawY <= 0) {
+           //     $rawY = $catAverages2026[$cat] ?? ($catAverages2026['__GLOBAL__'] ?? 2300000.0);
+           // }
             $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
+            $yDiisi = false; 
             if ($rawY <= 0) {
                 $rawY = $catAverages2026[$cat] ?? ($catAverages2026['__GLOBAL__'] ?? 2300000.0);
+                $yDiisi = true; 
             }
 
             $annualX = $rawX * 12.0;
@@ -224,13 +230,13 @@ class LinearRegressionService
             $pairs[] = [
                 'id' => (string) ($item2026->id ?? $item2025->id ?? ''),
                 'nama_usaha' => (string) ($item2026->nama_usaha ?? $item2025->nama_usaha ?? ''),
-                'kecamatan' => (string) ($item2026->kecamatan_usaha ?? $item2025->kecamatan_usaha ?? 'SURABAYA'),
+                'kecamatan' => strtoupper(trim((string) ($item2026->kecamatan_usaha ?? $item2025->kecamatan_usaha ?? 'SURABAYA'))),
                 'kategori' => $cat,
                 'x' => $annualX,
                 'y' => $annualY,
+                'y_diisi' => $yDiisi,
             ];
         }
-
         return $pairs;
     }
 
