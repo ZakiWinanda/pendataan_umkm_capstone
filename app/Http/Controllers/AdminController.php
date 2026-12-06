@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateUmkmRequest;
+use App\Services\GeocodingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
+    public function __construct(protected GeocodingService $geocodingService) {}
+
     public function dashboard(Request $request): View
     {
         $user = Auth::user();
@@ -172,7 +175,7 @@ class AdminController extends Controller
 
         if ($request->boolean('is_alamat_usaha_sama_ktp')) {
             foreach (['alamat', 'rt', 'rw', 'kelurahan', 'kecamatan', 'kota'] as $field) {
-                $data[$field.'_usaha'] = $data[$field.'_ktp'] ?? null;
+                $data[$field . '_usaha'] = $data[$field . '_ktp'] ?? null;
             }
         }
 
@@ -182,6 +185,11 @@ class AdminController extends Controller
                 $data['petugas_magang_id'] = $petugas->id;
                 $data['petugas_magang_name'] = $petugas->fullname ?? $petugas->username;
                 $data['petugas_magang_nim'] = $petugas->username;
+            }
+            $umkmSaatIni = DB::table('umkm')->where('id', $umkm)->first();
+
+            if ($umkmSaatIni !== null) {
+                $data = array_merge($data, $this->geocodingService->koordinatJikaAlamatBerubah($umkmSaatIni, $data) ?? []);
             }
         }
 
@@ -221,7 +229,7 @@ class AdminController extends Controller
                         $submittedIds[] = $leg['id'];
                     } elseif (! empty($leg['nomor'])) {
                         // Insert new
-                        $newId = 'LEG-'.uniqid();
+                        $newId = 'LEG-' . uniqid();
                         DB::table('umkm_legalitas')->insert([
                             'id' => $newId,
                             'umkm_id' => $umkm,
@@ -237,15 +245,19 @@ class AdminController extends Controller
                 // Hapus legalitas yang dihapus di form
                 DB::table('umkm_legalitas')
                     ->where('umkm_id', $umkm)
-                    ->when(! empty($submittedIds), fn ($q) => $q->whereNotIn('id', $submittedIds))
+                    ->when(! empty($submittedIds), fn($q) => $q->whereNotIn('id', $submittedIds))
                     ->delete();
 
                 // === Simpan Survey Kesiapan Digital ===
                 $surveyInput = $request->input('survey', []);
                 if (! empty($surveyInput)) {
                     $digitalFields = [
-                        'digital_google_maps', 'digital_media_sosial', 'digital_marketplace',
-                        'digital_qris', 'digital_pembukuan', 'digital_website',
+                        'digital_google_maps',
+                        'digital_media_sosial',
+                        'digital_marketplace',
+                        'digital_qris',
+                        'digital_pembukuan',
+                        'digital_website',
                     ];
                     $skor = 0;
                     $surveyData = [
@@ -270,14 +282,14 @@ class AdminController extends Controller
                     if ($existing) {
                         DB::table('umkm_survey_results')->where('umkm_id', $umkm)->update($surveyData);
                     } else {
-                        DB::table('umkm_survey_results')->insert(array_merge($surveyData, ['id' => 'SR-'.uniqid()]));
+                        DB::table('umkm_survey_results')->insert(array_merge($surveyData, ['id' => 'SR-' . uniqid()]));
                     }
                 }
             });
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            Log::error('Gagal memperbarui data UMKM oleh Admin: '.$e->getMessage(), [
+            Log::error('Gagal memperbarui data UMKM oleh Admin: ' . $e->getMessage(), [
                 'umkm_id' => $umkm,
                 'user_id' => $request->user()->id,
                 'trace' => $e->getTraceAsString(),

@@ -142,7 +142,8 @@ class WebGisController extends Controller
             'status_survey',
             'tahun_data',
             'latitude',
-            'longitude'
+            'longitude',
+            'sumber_koordinat'
         )->get();
 
         $formatted = $points->map(function ($item) {
@@ -165,7 +166,7 @@ class WebGisController extends Controller
                 'kecamatan' => $item->kecamatan_usaha,
                 'subdistrict' => $item->kecamatan_usaha,
                 'omset' => $omsetBulan,
-                'omset_fmt' => 'Rp '.number_format($omsetBulan, 0, ',', '.'),
+                'omset_fmt' => 'Rp ' . number_format($omsetBulan, 0, ',', '.'),
                 'monthly_revenue' => $omsetBulan,
                 'annual_revenue' => $omsetTahun,
                 'status' => $item->status_survey ?: 'belum_survey',
@@ -174,6 +175,7 @@ class WebGisController extends Controller
                 'year' => (int) $item->tahun_data,
                 'lat' => (float) $item->latitude,
                 'lng' => (float) $item->longitude,
+                'sumber_koordinat' => $item->sumber_koordinat,
             ];
         });
 

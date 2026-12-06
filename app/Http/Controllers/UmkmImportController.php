@@ -92,7 +92,7 @@ class UmkmImportController extends Controller
             $omsetRaw = $this->getValueByKeys($row, $headerMap, ['omsetbulanan', 'omset', 'omzet', 'pendapatan']);
 
             $omsetClean = $this->regressionService->cleanOmset($omsetRaw);
-            $id = 'umkm-'.$tahunData.'-'.uniqid();
+            $id = 'umkm-' . $tahunData . '-' . uniqid();
 
             // Koordinat otomatis berdasarkan kelurahan/kecamatan
             $coords = $this->geocodingService->getCoordinates($kecamatan, $kelurahan, $id);
@@ -117,6 +117,7 @@ class UmkmImportController extends Controller
                 'status_survey' => 'sudah_survey',
                 'latitude' => $coords['lat'],
                 'longitude' => $coords['lng'],
+                'sumber_koordinat' => null,
                 'lokasi_gps' => $gpsStr,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -137,7 +138,7 @@ class UmkmImportController extends Controller
         fclose($handle);
 
         return redirect()->route('admin.umkm')
-            ->with('success', "Berhasil mengimpor {$inserted} data UMKM untuk tahun {$tahunData}!");
+            ->with('success', "Berhasil mengimpor {$inserted} data UMKM untuk tahun {$tahunData}! Titik lokasi sementara memakai perkiraan kelurahan dan akan diperbarui dari alamat secara bertahap.");
     }
 
     public function downloadTemplate(): StreamedResponse

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateUmkmRequest;
+use App\Services\GeocodingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class SurveyorController extends Controller
 {
+    public function __construct(protected GeocodingService $geocodingService) {}
+
     public function show(Request $request, string $umkm): View
     {
         $umkm = DB::table('umkm')
@@ -48,8 +51,17 @@ class SurveyorController extends Controller
 
         if ($request->boolean('is_alamat_usaha_sama_ktp')) {
             foreach (['alamat', 'rt', 'rw', 'kelurahan', 'kecamatan', 'kota'] as $field) {
-                $data[$field.'_usaha'] = $data[$field.'_ktp'] ?? null;
+                $data[$field . '_usaha'] = $data[$field . '_ktp'] ?? null;
             }
+        }
+
+        $umkmSaatIni = DB::table('umkm')
+            ->where('id', $umkm)
+            ->where('petugas_magang_id', $request->user()->id)
+            ->first();
+
+        if ($umkmSaatIni !== null) {
+            $data = array_merge($data, $this->geocodingService->koordinatJikaAlamatBerubah($umkmSaatIni, $data) ?? []);
         }
 
         try {
@@ -92,7 +104,7 @@ class SurveyorController extends Controller
                         $submittedIds[] = $leg['id'];
                     } elseif (! empty($leg['nomor'])) {
                         // Insert new
-                        $newId = 'LEG-'.uniqid();
+                        $newId = 'LEG-' . uniqid();
                         DB::table('umkm_legalitas')->insert([
                             'id' => $newId,
                             'umkm_id' => $umkm,
@@ -115,8 +127,12 @@ class SurveyorController extends Controller
                 $surveyInput = $request->input('survey', []);
                 if (! empty($surveyInput)) {
                     $digitalFields = [
-                        'digital_google_maps', 'digital_media_sosial', 'digital_marketplace',
-                        'digital_qris', 'digital_pembukuan', 'digital_website',
+                        'digital_google_maps',
+                        'digital_media_sosial',
+                        'digital_marketplace',
+                        'digital_qris',
+                        'digital_pembukuan',
+                        'digital_website',
                     ];
                     $skor = 0;
                     $surveyData = [
@@ -139,14 +155,14 @@ class SurveyorController extends Controller
 
                     DB::table('umkm_survey_results')->updateOrInsert(
                         ['umkm_id' => $umkm],
-                        array_merge($surveyData, ['id' => 'SR-'.uniqid()])
+                        array_merge($surveyData, ['id' => 'SR-' . uniqid()])
                     );
                 }
             });
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            Log::error('Gagal memperbarui data UMKM: '.$e->getMessage(), [
+            Log::error('Gagal memperbarui data UMKM: ' . $e->getMessage(), [
                 'umkm_id' => $umkm,
                 'user_id' => $request->user()->id,
                 'trace' => $e->getTraceAsString(),
@@ -227,15 +243,15 @@ class SurveyorController extends Controller
             'nama_pemilik' => 'required|string|max:150',
             'nik_pemilik' => 'required|string|size:16',
             'kategori' => 'required|string|max:100',
-            'alamat_usaha' => 'required|string',
-            'kecamatan_usaha' => 'required|string|max:100',
+            'alamat' => 'required|string|max:2000',
             'omset_bulanan' => 'nullable|string|max:50',
         ]);
 
         $user = Auth::user();
-        $umkmId = 'UMKM-'.uniqid();
+        $umkmId = 'UMKM-' . uniqid();
         $activeBatch = DB::table('batches')->where('is_active', 1)->first();
         $batchId = $activeBatch ? $activeBatch->id : 'BATCH-01';
+        $koordinat = $this->geocodingService->tentukanKoordinat($validated['alamat'], null, null, $umkmId);
 
         try {
             DB::table('umkm')->insert([
@@ -247,9 +263,11 @@ class SurveyorController extends Controller
                 'status_usaha' => 'aktif',
                 'nama_pemilik' => $validated['nama_pemilik'],
                 'nik_pemilik' => $validated['nik_pemilik'],
-                'alamat_ktp' => $validated['alamat_usaha'],
-                'alamat_usaha' => $validated['alamat_usaha'],
-                'kecamatan_usaha' => $validated['kecamatan_usaha'],
+                'alamat_ktp' => $validated['alamat'],
+                'alamat_usaha' => $validated['alamat'],
+                'latitude' => $koordinat['lat'],
+                'longitude' => $koordinat['lng'],
+                'sumber_koordinat' => $koordinat['sumber'],
                 'omset_bulanan' => $validated['omset_bulanan'] ?? '0',
                 'petugas_magang_id' => $user->id,
                 'petugas_magang_name' => $user->fullname ?? $user->username,
@@ -258,7 +276,7 @@ class SurveyorController extends Controller
                 'updated_at' => now(),
             ]);
         } catch (\Throwable $e) {
-            Log::error('Gagal menambah data UMKM: '.$e->getMessage(), [
+            Log::error('Gagal menambah data UMKM: ' . $e->getMessage(), [
                 'user_id' => $user->id,
                 'trace' => $e->getTraceAsString(),
             ]);

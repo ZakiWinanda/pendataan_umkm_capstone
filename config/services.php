@@ -34,5 +34,11 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'nominatim' => [
+        'url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),
+        'user_agent' => env('NOMINATIM_USER_AGENT', 'PortalSurveyorUMKM/1.0'),
+        'email' => env('NOMINATIM_EMAIL'),
+        'jeda_detik' => (float) env('NOMINATIM_JEDA_DETIK', 1.1),
+    ],
 
 ];

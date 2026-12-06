@@ -87,7 +87,7 @@ class PeramalanController extends Controller
                 ];
             }
         }
-        
+
         $hasData = count($pairs) >= 2;
         $modelResult = null;
         $model = null;
@@ -101,13 +101,6 @@ class PeramalanController extends Controller
         $historicalOmzet2026 = 0.0;
 
         if ($hasData) {
-           /* $totalPairs = count($pairs);
-            $trainCount = (int) round($totalPairs * 0.8);
-            $testCount = max(1, $totalPairs - $trainCount);
-
-            $trainData = array_slice($pairs, 0, $trainCount);
-            $testData = array_slice($pairs, $trainCount); */
-
             mt_srand(42);
             shuffle($pairs);
 
@@ -118,9 +111,9 @@ class PeramalanController extends Controller
             $trainData = array_slice($pairs, 0, $trainCount);
             $testData = array_slice($pairs, $trainCount);
 
-            /* data uji MAPE make omset asli*/ 
+            /* data uji MAPE make omset asli*/
             $jumlahUjiAwal = count($testData);
-            $testData = array_values(array_filter($testData, fn ($p) => ! ($p['y_diisi'] ?? false)));
+            $testData = array_values(array_filter($testData, fn($p) => ! ($p['y_diisi'] ?? false)));
             $jumlahUjiDisaring = $jumlahUjiAwal - count($testData);
 
             // 1. Latih Regresi Linier Sederhana (OLS) pada level UMKM individu
@@ -179,7 +172,7 @@ class PeramalanController extends Controller
                 ];
             }
 
-            usort($kecamatanBreakdown, fn ($a, $b) => $b['omzet_2027'] <=> $a['omzet_2027']);
+            usort($kecamatanBreakdown, fn($a, $b) => $b['omzet_2027'] <=> $a['omzet_2027']);
 
             // 6. Sampel individual UMKM (Termasuk contoh UMKM seperti Warkop Pejuang 23 jika ada)
             // Cari apakah Warkop Pejuang 23 ada di dalam list untuk ditaruh di sampel atas
@@ -208,7 +201,7 @@ class PeramalanController extends Controller
             $chartValues = [$historicalOmzet2025, $historicalOmzet2026];
 
             foreach ($forecasts as $f) {
-                $chartLabels[] = (string) $f['year'].' (Proyeksi)';
+                $chartLabels[] = (string) $f['year'] . ' (Proyeksi)';
                 $chartValues[] = $f['omzet'];
             }
 

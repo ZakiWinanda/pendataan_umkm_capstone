@@ -89,7 +89,7 @@ class LinearRegressionService
         // Kasus notasi jutaan singkat, misal "1,5" atau "2.5" atau "3,5" (di bawah 50)
         // Petugas survei di Indonesia sering menulis "1,5" untuk menyatakan 1,5 juta
         if (preg_match('/^([0-9]{1,2})[,.]([0-9]{1,2})$/', $str, $matches)) {
-            $dec = (float) ($matches[1].'.'.$matches[2]);
+            $dec = (float) ($matches[1] . '.' . $matches[2]);
 
             return $dec * 1000000.0;
         }
@@ -213,15 +213,23 @@ class LinearRegressionService
                 $rawX = $catAverages2025[$cat] ?? ($catAverages2025['__GLOBAL__'] ?? 2000000.0);
             }
 
-           // $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
-           // if ($rawY <= 0) {
-           //     $rawY = $catAverages2026[$cat] ?? ($catAverages2026['__GLOBAL__'] ?? 2300000.0);
-           // }
-            $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
-            $yDiisi = false; 
+            /* omset diisi rata2 omset kategori yang sama. 
+           habis diisi, sistem ga lg tau mana omset asli dan mana hasil isian
+
+           $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
             if ($rawY <= 0) {
                 $rawY = $catAverages2026[$cat] ?? ($catAverages2026['__GLOBAL__'] ?? 2300000.0);
-                $yDiisi = true; 
+            } */
+
+
+            /*  true/false untuk setiap UMKM: false = omzet 2026 asli, 
+             true = hasil isian rata-rata */
+
+            $rawY = $this->cleanOmset($item2026->omset_bulanan ?? 0);
+            $yDiisi = false;
+            if ($rawY <= 0) {
+                $rawY = $catAverages2026[$cat] ?? ($catAverages2026['__GLOBAL__'] ?? 2300000.0);
+                $yDiisi = true;
             }
 
             $annualX = $rawX * 12.0;

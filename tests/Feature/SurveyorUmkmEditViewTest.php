@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -13,6 +14,8 @@ class SurveyorUmkmEditViewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::fake(['nominatim.openstreetmap.org/*' => Http::response([], 200)]);
 
         if (! Schema::hasTable('users')) {
             Schema::create('users', function (Blueprint $table) {
@@ -58,6 +61,10 @@ class SurveyorUmkmEditViewTest extends TestCase
                 $table->string('status_survey')->default('belum_survey');
                 $table->text('foto_usaha_url')->nullable();
                 $table->string('lokasi_gps')->nullable();
+                $table->decimal('latitude', 10, 8)->nullable();
+                $table->decimal('longitude', 11, 8)->nullable();
+                $table->string('sumber_koordinat', 20)->nullable();
+                $table->string('sumber_koordinat', 20)->nullable();
                 $table->text('catatan_verifikasi')->nullable();
                 $table->timestamp('verified_at')->nullable();
                 $table->string('verified_by_name')->nullable();
