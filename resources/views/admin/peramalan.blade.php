@@ -116,12 +116,13 @@
 
                 @if ($modelResult)
                     {{-- 4 Stat Metric Cards --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                         {{-- Formula Regresi --}}
-                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                        {{-- <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
                             <div class="flex items-center justify-between">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Persamaan
                                     Regresi Linier</span>
+                                
                                 <span
                                     class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">&fnof;(x)</span>
                             </div>
@@ -131,7 +132,7 @@
                             </p>
                             <p class="text-[10px] text-slate-400 mt-1">Konstanta <i>a</i> &amp; Koefisien <i>b</i> (OLS)
                             </p>
-                        </div>
+                        </div> --}}
 
                         {{-- Nilai MAPE --}}
                         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
